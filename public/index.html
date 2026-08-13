@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maps Grounding Lite Lab</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1>Maps Grounding Lite Lab</h1>
+        <p class="sub">Official Google-hosted MCP &middot; mapstools.googleapis.com/mcp</p>
+      </div>
+    </div>
+    <div id="status" class="status connecting">Checking…</div>
+  </header>
+
+  <!-- Setup screen shown when no API key is configured -->
+  <section id="setup" class="setup hidden">
+    <div class="card">
+      <h2>🔑 API key required</h2>
+      <p>
+        This app talks to Google's hosted <strong>Maps Grounding Lite</strong> MCP server.
+        It needs a Google Maps Platform API key to authenticate.
+      </p>
+      <ol>
+        <li>Open <a href="https://console.cloud.google.com/google/maps-apis/credentials" target="_blank" rel="noopener">Google Cloud Console → Credentials</a></li>
+        <li>Create a project (or select one), enable <strong>Maps Grounding Lite API</strong>, and enable billing</li>
+        <li><strong>Create credentials → API key</strong>. Restrict it to the Maps Grounding Lite API.</li>
+        <li>Create <code>.env</code> (copy <code>.env.example</code>) and set <code>GOOGLE_MAPS_API_KEY</code></li>
+        <li>Restart the app: <code>npm start</code></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Main app -->
+  <main id="app" class="hidden">
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="places" role="tab" aria-selected="true">Places</button>
+      <button class="tab" data-tab="routes" role="tab">Routes</button>
+      <button class="tab" data-tab="weather" role="tab">Weather</button>
+      <button class="tab" data-tab="resolve-names" role="tab">Resolve Names</button>
+      <button class="tab" data-tab="resolve-links" role="tab">Resolve Links</button>
+    </nav>
+
+    <!-- PLACES -->
+    <section id="panel-places" class="panel active" role="tabpanel">
+      <form class="toolform" data-tool="search_places" data-result="places-result">
+        <label>What are you looking for?
+          <input type="text" name="text_query" required
+                 placeholder="coffee shops near Golden Gate Park, SF" />
+        </label>
+        <label class="inline">
+          <input type="checkbox" name="location_bias_on" />
+          Bias to coordinates (enter below)
+        </label>
+        <div class="latlng">
+          <input type="number" step="any" name="lat" placeholder="Latitude, e.g. 37.7694" />
+          <input type="number" step="any" name="lng" placeholder="Longitude, e.g. -122.4862" />
+          <input type="number" step="any" name="radius" placeholder="Radius (m), e.g. 5000" />
+        </div>
+        <button type="submit">Search places</button>
+      </form>
+      <div id="places-result" class="result empty">Results appear here.</div>
+    </section>
+
+    <!-- ROUTES -->
+    <section id="panel-routes" class="panel" role="tabpanel">
+      <form class="toolform" data-tool="compute_routes" data-result="routes-result">
+        <label>Origin
+          <input type="text" name="origin_address" required placeholder="1600 Amphitheatre Pkwy, Mountain View, CA" />
+        </label>
+        <label>Destination
+          <input type="text" name="destination_address" required placeholder="Golden Gate Bridge, San Francisco" />
+        </label>
+        <label>Travel mode
+          <select name="travel_mode">
+            <option value="DRIVE">Drive</option>
+            <option value="WALK">Walk</option>
+          </select>
+        </label>
+        <button type="submit">Compute route</button>
+      </form>
+      <div id="routes-result" class="result empty">Results appear here.</div>
+    </section>
+
+    <!-- WEATHER -->
+    <section id="panel-weather" class="panel" role="tabpanel">
+      <form class="toolform" data-tool="lookup_weather" data-result="weather-result">
+        <label>Location
+          <input type="text" name="address" required placeholder="Paris, France" />
+        </label>
+        <label>Forecast
+          <select name="scope">
+            <option value="current">Current conditions</option>
+            <option value="hourly">Hourly (pick date + hour)</option>
+            <option value="daily">Daily (pick date)</option>
+          </select>
+        </label>
+        <div class="latlng hidden" id="weather-extra">
+          <input type="number" step="any" name="year" placeholder="Year" />
+          <input type="number" step="any" name="month" placeholder="Month" />
+          <input type="number" step="any" name="day" placeholder="Day" />
+          <input type="number" step="any" name="hour" placeholder="Hour (0-23)" />
+        </div>
+        <label class="inline">
+          <input type="checkbox" name="imperial" />
+          Imperial units (°F / mph)
+        </label>
+        <button type="submit">Look up weather</button>
+      </form>
+      <div id="weather-result" class="result empty">Results appear here.</div>
+    </section>
+
+    <!-- RESOLVE NAMES -->
+    <section id="panel-resolve-names" class="panel" role="tabpanel">
+      <form class="toolform" data-tool="resolve_names" data-result="resolve-names-result">
+        <label>Place names / addresses (one per line, max 20)
+          <textarea name="queries" rows="5" required
+                    placeholder="Eiffel Tower, Paris&#10;Statue of Liberty, New York&#10;1600 Amphitheatre Pkwy, Mountain View, CA"></textarea>
+        </label>
+        <button type="submit">Resolve to Place IDs</button>
+      </form>
+      <div id="resolve-names-result" class="result empty">Results appear here.</div>
+    </section>
+
+    <!-- RESOLVE LINKS -->
+    <section id="panel-resolve-links" class="panel" role="tabpanel">
+      <form class="toolform" data-tool="resolve_maps_urls" data-result="resolve-links-result">
+        <label>Google Maps URLs (one per line, max 20)
+          <textarea name="urls" rows="5" required
+                    placeholder="https://maps.app.goo.gl/xxxxxx&#10;https://www.google.com/maps/place/..."></textarea>
+        </label>
+        <button type="submit">Resolve to Place IDs</button>
+      </form>
+      <div id="resolve-links-result" class="result empty">Results appear here.</div>
+    </section>
+  </main>
+
+  <footer id="attribution" class="attribution hidden"></footer>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
